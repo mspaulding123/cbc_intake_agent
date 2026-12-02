@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Booking Intake Validation — Order Manager View</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;font-size:14px;background:#F5F5F5;color:#1D2733}
+
+/* ── HEADER ───────────────────────────────────────────────────────── */
+.hdr{background:#1D2D3E;padding:14px 20px 0}
+.hdr-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.hdr-icon{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#0070F2,#107E3E);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.hdr-text{}
+.hdr-title{font-size:16px;font-weight:700;color:#fff;line-height:1.2}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px}
+.hdr-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);margin-top:4px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.hdr-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hdr-btn{padding:5px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.8);background:transparent}
+.hdr-btn:hover{background:rgba(255,255,255,.1)}
+.hdr-btn-primary{background:#0064D9;color:#fff;border-color:#0064D9}
+.hdr-btn-primary:hover{background:#0050BB}
+
+/* ── METRIC TILES ─────────────────────────────────────────────────── */
+.metrics{display:flex;border-top:1px solid rgba(255,255,255,.08)}
+.metric{flex:1;padding:12px 16px;border-right:1px solid rgba(255,255,255,.08);cursor:pointer;transition:background .15s}
+.metric:last-child{border-right:none}
+.metric:hover,.metric.on{background:rgba(255,255,255,.07)}
+.m-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:3px}
+.m-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:rgba(255,255,255,.5)}
+.m-sub{font-size:11px;margin-top:2px;color:rgba(255,255,255,.5)}
+.mv-white{color:#fff}.mv-green{color:#4ADE80}.mv-red{color:#F87171}.mv-amber{color:#FCD34D}.mv-blue{color:#93C5FD}
+
+/* Progress band */
+.hdr-bar{height:3px;background:rgba(255,255,255,.1)}
+.hdr-bar-fill{height:100%;background:linear-gradient(to right,#4ADE80,#22C55E);width:50%;transition:width .4s}
+
+/* ── TOOLBAR ──────────────────────────────────────────────────────── */
+.toolbar{background:#fff;padding:8px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #E0E0E0;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #D9D9D9;border-radius:14px;font-size:12px;cursor:pointer;background:#fff;color:#1D2733;transition:.15s}
+.chip:hover,.chip.on{background:#E8F2FF;border-color:#0064D9;color:#0064D9}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-all{background:#74777A}.dot-clean{background:#16A34A}.dot-exc{background:#DC2626}
+.search{display:flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid #D9D9D9;border-radius:4px;font-size:12px;color:#74777A;min-width:200px}
+.search input{border:none;outline:none;font-size:12px;color:#1D2733;width:100%;background:transparent}
+.tb-right{margin-left:auto;display:flex;gap:4px}
+.tb-btn{padding:4px 10px;border:1px solid #D9D9D9;border-radius:4px;font-size:12px;cursor:pointer;background:#fff;color:#1D2733}
+.tb-btn:hover{background:#F5F5F5}
+
+/* ── TABLE ────────────────────────────────────────────────────────── */
+.tbl-wrap{background:#fff;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1060px}
+th{padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:#74777A;border-bottom:2px solid #EBEBEB;white-space:nowrap;background:#fff;cursor:pointer;user-select:none;text-transform:uppercase;letter-spacing:.3px}
+th:hover{background:#FAFAFA}
+td{padding:9px 12px;border-bottom:1px solid #EBEBEB;font-size:13px;vertical-align:middle;white-space:nowrap}
+tr.clean:hover td{background:#F0FFF4}
+tr.exc{cursor:pointer}
+tr.exc:hover td{background:#FFF8F8}
+tr:last-child td{border-bottom:none}
+.case-link{color:#0064D9;font-weight:600;font-size:11px}
+.po-num{font-size:12px;color:#74777A}
+.acct-cell{display:flex;align-items:center;gap:6px}
+.av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0}
+.ch-badge{padding:1px 7px;border-radius:3px;font-size:11px;font-weight:600}
+.ch-email{background:#EEF0FF;color:#2954A2}
+.ch-portal{background:#F0FFF5;color:#166534}
+.ch-edi{background:#FFF8E6;color:#8C4B00}
+.conf-wrap{width:46px;height:4px;background:#E0E0E0;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:4px}
+.conf-fill{height:100%;border-radius:2px}
+.cf-hi{background:#16A34A}.cf-mid{background:#D97706}.cf-lo{background:#DC2626}
+.fid-link{color:#0064D9;font-size:12px;font-weight:600}
+.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-auto{background:#DCFCE7;color:#15803D;border:1px solid #86EFAC}
+.b-esc{background:#FEF9C3;color:#854D0E;border:1px solid #FDE047}
+.b-dup{background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3}
+.b-held{background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3}
+.b-flag{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}
+.b-xlat{background:#EDE9FE;color:#5B21B6;border:1px solid #C4B5FD}
+.action-cell{font-size:11px;color:#74777A;max-width:200px;white-space:normal;line-height:1.3}
+.action-cell.amb{color:#D97706}.action-cell.red{color:#DC2626}.action-cell.pur{color:#7C3AED}
+.t-time{font-size:11px;color:#74777A;text-align:right}
+
+/* ── FOOTER ───────────────────────────────────────────────────────── */
+.footer{background:#fff;border-top:2px solid #EBEBEB;padding:10px 16px;display:flex;align-items:center;gap:16px;font-size:12px;color:#74777A;flex-wrap:wrap}
+.fm{display:flex;align-items:center;gap:5px}
+.fm strong{color:#1D2733}
+.f-sla{margin-left:auto;display:flex;align-items:center;gap:5px}
+.sla-ok{color:#16A34A;font-weight:700}.sla-warn{color:#D97706;font-weight:700}
+
+/* ── EXCEPTION DETAIL PANEL ───────────────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100}
+.overlay.open{display:block}
+.panel{position:fixed;right:0;top:0;bottom:0;width:500px;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.15);display:flex;flex-direction:column;z-index:101;transform:translateX(100%);transition:transform .22s ease}
+.panel.open{transform:translateX(0)}
+.p-hdr{background:#1D2D3E;padding:14px 16px;display:flex;align-items:flex-start;gap:10px}
+.p-close{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.65);font-size:18px;cursor:pointer;line-height:1;padding:0 2px}
+.p-close:hover{color:#fff}
+.p-title{font-size:14px;font-weight:700;color:#fff;line-height:1.3}
+.p-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px}
+.p-badge-row{margin-top:6px}
+.p-body{flex:1;overflow-y:auto}
+.p-section{padding:14px 16px;border-bottom:1px solid #EBEBEB}
+.p-sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#74777A;margin-bottom:10px}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p-fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#74777A;margin-bottom:2px}
+.p-fv{font-size:13px;color:#1D2733;font-weight:500}
+.p-fv.mono{font-family:monospace;font-size:12px;background:#F5F5F5;padding:2px 5px;border-radius:3px}
+.exc-banner{margin:12px 16px;padding:10px 12px;border-radius:6px;border-left:4px solid;display:flex;align-items:flex-start;gap:8px}
+.exc-banner.amber{background:#FEF9C3;border-color:#EAB308}
+.exc-banner.red{background:#FFE4E6;border-color:#EF4444}
+.exc-banner.purple{background:#EDE9FE;border-color:#8B5CF6}
+.exc-title{font-size:12px;font-weight:700;color:#1D2733;margin-bottom:3px}
+.exc-desc{font-size:12px;color:#74777A;line-height:1.5}
+.vlog{padding:0 16px 14px}
+.vlog-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#74777A;margin-bottom:8px;margin-top:14px}
+.vlog-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px}
+.vlog-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.vd-ok{background:#16A34A}.vd-warn{background:#D97706}.vd-err{background:#DC2626}.vd-info{background:#2563EB}
+.vlog-text{font-size:12px;color:#1D2733;line-height:1.4;flex:1}
+.vlog-ts{font-size:10px;color:#74777A;white-space:nowrap;padding-top:1px}
+.p-footer{padding:12px 16px;border-top:1px solid #EBEBEB;display:flex;gap:8px}
+.p-btn{flex:1;padding:8px 0;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;text-align:center}
+.p-btn-primary{background:#0064D9;color:#fff;border:none}
+.p-btn-primary:hover{background:#0050BB}
+.p-btn-sec{background:#fff;color:#0064D9;border:1px solid #0064D9}
+.p-btn-sec:hover{background:#E8F2FF}
+
+/* case status tag */
+.case-status{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700}
+.cs-open{background:#E8F2FF;color:#0064D9}
+.cs-resolved{background:#DCFCE7;color:#15803D}
+.cs-escalated{background:#FEF9C3;color:#854D0E}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-icon">&#128203;</div>
+    <div class="hdr-text">
+      <div class="hdr-title">Booking Intake Validation &mdash; Order Manager View</div>
+      <div class="hdr-sub">Customer purchase orders received today via Case Management Assistant &nbsp;&middot;&nbsp; Dec 2, 2026 &nbsp;&middot;&nbsp; Customer A &mdash; All Fabs</div>
+      <div class="hdr-pill"><span class="live-dot"></span>10 cases processed &nbsp;&middot;&nbsp; 5 awaiting action</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="hdr-btn">&#8681; Export</button>
+      <button class="hdr-btn">&#128269; Search Cases</button>
+      <button class="hdr-btn-primary hdr-btn">Open Case Queue in SSC V2</button>
+    </div>
+  </div>
+  <div class="metrics">
+    <div class="metric on" data-filter="all">
+      <div class="m-val mv-white">10</div>
+      <div class="m-lbl">Cases Created Today</div>
+      <div class="m-sub">Via email, portal and EDI</div>
+    </div>
+    <div class="metric" data-filter="clean">
+      <div class="m-val mv-green">5</div>
+      <div class="m-lbl">Booked Touchless</div>
+      <div class="m-sub">Zero manual steps required</div>
+    </div>
+    <div class="metric" data-filter="exc">
+      <div class="m-val mv-red">5</div>
+      <div class="m-lbl">Exceptions &mdash; Action Required</div>
+      <div class="m-sub">Cases awaiting resolution</div>
+    </div>
+    <div class="metric">
+      <div class="m-val mv-amber">50%</div>
+      <div class="m-lbl">Touchless Booking Rate</div>
+      <div class="m-sub">Target: 100%</div>
+    </div>
+    <div class="metric">
+      <div class="m-val mv-blue">94%</div>
+      <div class="m-lbl">Avg FID Match Confidence</div>
+      <div class="m-sub">Across all 10 cases</div>
+    </div>
+    <div class="metric">
+      <div class="m-val mv-white">2.3s</div>
+      <div class="m-lbl">Avg Validation Time</div>
+      <div class="m-sub">Per case end-to-end</div>
+    </div>
+  </div>
+  <div class="hdr-bar"><div class="hdr-bar-fill"></div></div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="chip on" data-filter="all"><span class="dot dot-all"></span>All Cases (10)</button>
+  <button class="chip" data-filter="clean"><span class="dot dot-clean"></span>Booked Touchless (5)</button>
+  <button class="chip" data-filter="exc"><span class="dot dot-exc"></span>Exceptions (5)</button>
+  <div class="search">&#128269;&nbsp;<input type="text" placeholder="Search case, PO number, account, FID&hellip;"></div>
+  <div class="tb-right">
+    <button class="tb-btn">&#9776; Columns</button>
+    <button class="tb-btn">&#9733; Assign All</button>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="tbl-wrap">
+<table id="main-table">
+<thead>
+  <tr>
+    <th style="width:28px"><input type="checkbox"></th>
+    <th>Case ID &#8597;</th>
+    <th>Customer PO &#8597;</th>
+    <th>Account &#8597;</th>
+    <th>Channel &#8597;</th>
+    <th>Received &#8597;</th>
+    <th>Validation Result &#8597;</th>
+    <th>Matched FID / CID &#8597;</th>
+    <th>Confidence &#8597;</th>
+    <th style="text-align:right">PO Amount &#8597;</th>
+    <th>Booking Status &#8597;</th>
+    <th>Action Required &#8597;</th>
+    <th style="text-align:right">Time &#8597;</th>
+  </tr>
+</thead>
+<tbody>
+
+<!-- ROW 1 clean -->
+<tr class="clean">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18441</span><br><span class="case-status cs-resolved">&#10003; Resolved</span></td>
+  <td class="po-num">PO-TSMC-2026-04471</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0057D9">TS</div>TSMC (Hsinchu HQ)</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;09:14</td>
+  <td style="font-size:12px">New Tool Order &mdash; Clean</td>
+  <td><span class="fid-link">FID-2026-00251</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:99%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">99%</span></td>
+  <td class="amt">$48,500,000</td>
+  <td><span class="badge b-auto">&#10003; Booked Touchless</span></td>
+  <td class="action-cell">Receipt confirmation sent 09:14. Booking packet submitted.</td>
+  <td class="t-time">1.8s</td>
+</tr>
+
+<!-- ROW 2 clean -->
+<tr class="clean">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18449</span><br><span class="case-status cs-resolved">&#10003; Resolved</span></td>
+  <td class="po-num">PO-TSMC-2026-04489</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0057D9">TS</div>TSMC (Hsinchu HQ)</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;09:31</td>
+  <td style="font-size:12px">New Tool Order &mdash; Clean</td>
+  <td><span class="fid-link">FID-2026-00257</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:97%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">97%</span></td>
+  <td class="amt">$37,000,000</td>
+  <td><span class="badge b-auto">&#10003; Booked Touchless</span></td>
+  <td class="action-cell">Receipt confirmation sent 09:31. Booking packet submitted.</td>
+  <td class="t-time">2.1s</td>
+</tr>
+
+<!-- ROW 3 clean -->
+<tr class="clean">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18457</span><br><span class="case-status cs-resolved">&#10003; Resolved</span></td>
+  <td class="po-num">PO-TSMC-2026-04502</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0057D9">TS</div>TSMC (Hsinchu HQ)</div></td>
+  <td><span class="ch-badge ch-portal">Portal</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;10:05</td>
+  <td style="font-size:12px">Service Contract Order &mdash; Clean</td>
+  <td><span class="fid-link">CID-2026-00041</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:98%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">98%</span></td>
+  <td class="amt">$22,500,000</td>
+  <td><span class="badge b-auto">&#10003; Booked Touchless</span></td>
+  <td class="action-cell">Receipt confirmation sent 10:05. Booking packet submitted.</td>
+  <td class="t-time">1.9s</td>
+</tr>
+
+<!-- ROW 4 clean -->
+<tr class="clean">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18463</span><br><span class="case-status cs-resolved">&#10003; Resolved</span></td>
+  <td class="po-num">PO-SKH-2026-00831</td>
+  <td><div class="acct-cell"><div class="av" style="background:#B54800">SK</div>SK Hynix M15X (Cheongju)</div></td>
+  <td><span class="ch-badge ch-edi">EDI</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;10:47</td>
+  <td style="font-size:12px">New Tool Order &mdash; Clean</td>
+  <td><span class="fid-link">FID-2026-00181</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:96%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">96%</span></td>
+  <td class="amt">$21,000,000</td>
+  <td><span class="badge b-auto">&#10003; Booked Touchless</span></td>
+  <td class="action-cell">Receipt confirmation sent 10:47. Booking packet submitted.</td>
+  <td class="t-time">2.4s</td>
+</tr>
+
+<!-- ROW 5 clean -->
+<tr class="clean">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18471</span><br><span class="case-status cs-resolved">&#10003; Resolved</span></td>
+  <td class="po-num">PO-SAM-2026-07714</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0E6655">SA</div>Samsung Austin Fab</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;11:12</td>
+  <td style="font-size:12px">Upgrade Order &mdash; Clean</td>
+  <td><span class="fid-link">FID-2026-00301</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:95%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">95%</span></td>
+  <td class="amt">$18,500,000</td>
+  <td><span class="badge b-auto">&#10003; Booked Touchless</span></td>
+  <td class="action-cell">Receipt confirmation sent 11:12. Booking packet submitted.</td>
+  <td class="t-time">2.0s</td>
+</tr>
+
+<!-- ROW 6 exception: wrong FID -->
+<tr class="exc" data-exc="e1">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18447</span><br><span class="case-status cs-escalated">&#9888; Escalated</span></td>
+  <td class="po-num">PO-TSMC-2026-04477</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0057D9">TS</div>TSMC (Hsinchu HQ)</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;09:22</td>
+  <td style="font-size:12px">New Tool Order &mdash; FID Ambiguous</td>
+  <td><span class="fid-link" style="color:#D97706">FID-00252? &#8596; FID-00251?</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-mid" style="width:61%"></div></div><span style="font-size:11px;color:#D97706;font-weight:700">61%</span></td>
+  <td class="amt">$48,500,000</td>
+  <td><span class="badge b-esc">&#9888; Wrong Opportunity</span></td>
+  <td class="action-cell amb">Escalated &rarr; Jennifer Walsh (Sales Rep)</td>
+  <td class="t-time">3.1s</td>
+</tr>
+
+<!-- ROW 7 exception: duplicate -->
+<tr class="exc" data-exc="e2">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18479</span><br><span class="case-status cs-open">&#9711; Open</span></td>
+  <td class="po-num">PO-TSMC-2026-04471-R</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0057D9">TS</div>TSMC (Hsinchu HQ)</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF (fwd)</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;11:28</td>
+  <td style="font-size:12px">Duplicate Submission Detected</td>
+  <td><span class="fid-link">FID-2026-00251</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:99%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">99%</span></td>
+  <td class="amt">$48,500,000</td>
+  <td><span class="badge b-dup">&#10007; Duplicate Detected</span></td>
+  <td class="action-cell red">Receipt confirmation withheld &mdash; pending disposition</td>
+  <td class="t-time">1.2s</td>
+</tr>
+
+<!-- ROW 8 exception: header only -->
+<tr class="exc" data-exc="e3">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18484</span><br><span class="case-status cs-open">&#9711; Open</span></td>
+  <td class="po-num">PO-INTEL-2026-00294</td>
+  <td><div class="acct-cell"><div class="av" style="background:#6B2FAB">IN</div>Intel Fab 42 (Arizona)</div></td>
+  <td><span class="ch-badge ch-portal">Portal</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;12:04</td>
+  <td style="font-size:12px">Incomplete &mdash; Header Only</td>
+  <td><span style="font-size:12px;color:#DC2626;font-weight:600">No match &mdash; no lines</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-lo" style="width:0%"></div></div><span style="font-size:11px;color:#DC2626;font-weight:700">0%</span></td>
+  <td class="amt" style="color:#DC2626">&mdash;</td>
+  <td><span class="badge b-held">&#9888; Header Only</span></td>
+  <td class="action-cell red">Not booked &mdash; clarification requested from submitter</td>
+  <td class="t-time">0.9s</td>
+</tr>
+
+<!-- ROW 9 exception: fab code -->
+<tr class="exc" data-exc="e4">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18491</span><br><span class="case-status cs-escalated">&#9888; Escalated</span></td>
+  <td class="po-num">PO-SKH-2026-00844</td>
+  <td><div class="acct-cell"><div class="av" style="background:#B54800">SK</div>SK Hynix M15X (Cheongju)</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; Body</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;13:17</td>
+  <td style="font-size:12px">New Tool Order &mdash; Ship-to Invalid</td>
+  <td><span class="fid-link">FID-2026-00182</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:91%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">91%</span></td>
+  <td class="amt">$21,000,000</td>
+  <td><span class="badge b-flag">&#9873; Fab Code &mdash; Not Ship-to</span></td>
+  <td class="action-cell amb">Ship-to substitution pending Sales Admin confirmation</td>
+  <td class="t-time">2.7s</td>
+</tr>
+
+<!-- ROW 10 exception: local language -->
+<tr class="exc" data-exc="e5">
+  <td><input type="checkbox"></td>
+  <td><span class="case-link">CASE-2026-18498</span><br><span class="case-status cs-escalated">&#9888; Escalated</span></td>
+  <td class="po-num">PO-SAM-2026-07731-KR</td>
+  <td><div class="acct-cell"><div class="av" style="background:#0E6655">SA</div>Samsung Austin Fab</div></td>
+  <td><span class="ch-badge ch-email">Email &mdash; PDF</span></td>
+  <td style="font-size:12px;color:#74777A">Dec 2 &nbsp;13:55</td>
+  <td style="font-size:12px">New Tool Order &mdash; Korean</td>
+  <td><span class="fid-link">FID-2026-00302</span></td>
+  <td><div class="conf-wrap"><div class="conf-fill cf-hi" style="width:88%"></div></div><span style="font-size:11px;color:#16A34A;font-weight:700">88%</span></td>
+  <td class="amt">$18,500,000</td>
+  <td><span class="badge b-xlat">&#9654; Local Language</span></td>
+  <td class="action-cell pur">Translation attached &mdash; routed to Sales Rep for validation</td>
+  <td class="t-time">3.8s</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="fm">Cases created today: <strong>10</strong></div>
+  <div class="fm">Receipt confirmations sent: <strong>5</strong></div>
+  <div class="fm">Confirmations withheld: <strong>1</strong> (duplicate held pending disposition)</div>
+  <div class="fm">Booking packets submitted: <strong>5</strong></div>
+  <div class="fm">Cases awaiting resolution: <strong>5</strong></div>
+  <div class="f-sla">Booking cycle SLA: <span class="sla-warn">&#9888; 5 cases at risk</span></div>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="overlay"></div>
+<div class="panel" id="panel">
+  <div class="p-hdr">
+    <div>
+      <div class="p-title" id="p-title"></div>
+      <div class="p-sub" id="p-sub"></div>
+      <div class="p-badge-row" id="p-badge"></div>
+    </div>
+    <button class="p-close" id="p-close">&#x2715;</button>
+  </div>
+  <div class="p-body" id="p-body"></div>
+  <div class="p-footer" id="p-footer"></div>
+</div>
+
+<script>
+var CASES = {
+  e1:{
+    caseId:"CASE-2026-18447", poNum:"PO-TSMC-2026-04477",
+    account:"TSMC (Hsinchu HQ)", received:"Dec 2, 2026  09:22:14",
+    channel:"Email — PDF attachment", amount:"$48,500,000 USD",
+    excType:"Wrong Transactional Opportunity — FID Match Ambiguous",
+    excClass:"amber", badgeCls:"b-esc", badgeLabel:"Escalated to Sales Rep",
+    summary:"The PO amount and configuration match both FID-2026-00251 and FID-2026-00252. The PO header contains reference code TR-00252, which does not resolve directly to a FID. CMA matched at 61% confidence — below the 85% threshold for touchless booking. Case escalated to Sales Rep to confirm the correct FID before the booking packet is created.",
+    fields:[
+      {l:"Case ID",v:"CASE-2026-18447"},{l:"PO Number",v:"PO-TSMC-2026-04477"},
+      {l:"Amount",v:"$48,500,000 USD"},{l:"Channel",v:"Email — PDF attachment"},
+      {l:"Candidate FIDs",v:"FID-00251 (61%) or FID-00252 (61%)"},{l:"Reference in PO",v:"TR-00252"},
+      {l:"Escalated to",v:"Jennifer Walsh (Sales Rep)"},{l:"SLA",v:"4 hours from escalation"},
+      {l:"Receipt confirmation",v:"Withheld — pending FID confirmation"},{l:"Case owner",v:"Jennifer Walsh"}
+    ],
+    log:[
+      {t:"ok",ts:"09:22:14",msg:"Email received. PDF extracted by CMA. Sender verified as TSMC procurement contact."},
+      {t:"ok",ts:"09:22:15",msg:"Account matched: TSMC (Hsinchu HQ). Customer booking rules applied."},
+      {t:"warn",ts:"09:22:15",msg:"FID match ambiguous. Amount $48.5M matches FID-00251 and FID-00252. PO reference TR-00252 does not resolve to a valid FID directly."},
+      {t:"warn",ts:"09:22:16",msg:"Confidence 61% — below 85% touchless threshold. Booking packet creation held."},
+      {t:"err",ts:"09:22:16",msg:"Case exception raised: Wrong Transactional Opportunity. Receipt confirmation withheld."},
+      {t:"info",ts:"09:22:16",msg:"Case CASE-2026-18447 created and assigned to Jennifer Walsh. Notification sent via SSC V2 case task."}
+    ],
+    a1:"Confirm Correct FID — Proceed", a2:"Reassign Case"
+  },
+  e2:{
+    caseId:"CASE-2026-18479", poNum:"PO-TSMC-2026-04471-R",
+    account:"TSMC (Hsinchu HQ)", received:"Dec 2, 2026  11:28:03",
+    channel:"Email — PDF attachment (forwarded from colleague)", amount:"$48,500,000 USD",
+    excType:"Duplicate Resubmission — Receipt Confirmation Withheld",
+    excClass:"red", badgeCls:"b-dup", badgeLabel:"Duplicate — Held",
+    summary:"This PO is a duplicate of CASE-2026-18441 (PO-TSMC-2026-04471) received at 09:14. Identical amount, ship-to, and FID reference. CMA detected the duplicate before the receipt confirmation was issued. Both emails are retained on this case. Single fulfillment demand maintained. Order Manager must disposition this case.",
+    fields:[
+      {l:"Case ID",v:"CASE-2026-18479"},{l:"Duplicate of",v:"CASE-2026-18441 (09:14)"},
+      {l:"Submitted by",v:"tsmc-procurement-backup@tsmc.com"},{l:"Original sender",v:"tsmc-procurement@tsmc.com"},
+      {l:"Amount",v:"$48,500,000 USD — matches original exactly"},{l:"Duplicate check result",v:"Identical amount, ship-to, FID reference"},
+      {l:"Receipt confirmation",v:"Withheld — pending disposition"},{l:"Fulfillment demand",v:"1 (original maintained)"},
+      {l:"Case owner",v:"Order Manager"},{l:"Policy applied",v:"Configured duplicate policy — hold before confirmation"}
+    ],
+    log:[
+      {t:"ok",ts:"11:28:03",msg:"Email received by CMA (forwarded message). PDF extracted. Sender verified."},
+      {t:"ok",ts:"11:28:04",msg:"Account matched: TSMC. Amount $48.5M extracted."},
+      {t:"warn",ts:"11:28:04",msg:"Duplicate check: PO amount, ship-to, and FID reference match CASE-2026-18441 received at 09:14."},
+      {t:"err",ts:"11:28:04",msg:"Probable duplicate. Receipt confirmation withheld per configured duplicate policy."},
+      {t:"info",ts:"11:28:04",msg:"Both emails retained on case. Single fulfillment demand maintained. Order Manager notified for disposition."}
+    ],
+    a1:"Confirm Duplicate — Discard", a2:"Override — Process as New"
+  },
+  e3:{
+    caseId:"CASE-2026-18484", poNum:"PO-INTEL-2026-00294",
+    account:"Intel Fab 42 (Arizona)", received:"Dec 2, 2026  12:04:51",
+    channel:"Customer Portal — form submission", amount:"Not determinable",
+    excType:"Header Only — No Line Items or Ship-to",
+    excClass:"red", badgeCls:"b-held", badgeLabel:"Not Booked",
+    summary:"Portal submission contains PO header fields only (number, date, vendor). No line items, no amounts, no ship-to, and no FID reference. CMA cannot match, validate, or create a booking packet. CMA sent a clarification request to the portal submitter and placed the case in Awaiting Resubmission status.",
+    fields:[
+      {l:"Case ID",v:"CASE-2026-18484"},{l:"PO Number",v:"PO-INTEL-2026-00294"},
+      {l:"Line items",v:"NONE — header only"},{l:"Amount",v:"Not extractable"},
+      {l:"Ship-to",v:"Not provided"},{l:"FID reference",v:"None"},
+      {l:"Action taken",v:"CMA requested missing information from portal submitter"},{l:"Case status",v:"Awaiting Resubmission"},
+      {l:"Case owner",v:"Order Manager"},{l:"SLA",v:"24 hours for resubmission"}
+    ],
+    log:[
+      {t:"ok",ts:"12:04:51",msg:"Portal submission received by CMA. PO form data extracted."},
+      {t:"warn",ts:"12:04:51",msg:"Header fields parsed: PO number, date, vendor name. No line items found."},
+      {t:"err",ts:"12:04:51",msg:"Cannot match, validate, or create booking packet without line items, amount, and ship-to."},
+      {t:"info",ts:"12:04:52",msg:"CMA sent clarification request to Intel Fab 42 portal contact requesting: line items, amounts, ship-to, and FID reference."},
+      {t:"info",ts:"12:04:52",msg:"Case created in Awaiting Resubmission status. Intake history retained on case."}
+    ],
+    a1:"Contact Submitter", a2:"Close — Not Bookable"
+  },
+  e4:{
+    caseId:"CASE-2026-18491", poNum:"PO-SKH-2026-00844",
+    account:"SK Hynix M15X (Cheongju)", received:"Dec 2, 2026  13:17:22",
+    channel:"Email — inline text", amount:"$21,000,000 USD",
+    excType:"Fab Code Provided — Not a Legal Ship-to Address",
+    excClass:"amber", badgeCls:"b-flag", badgeLabel:"Ship-to Correction Needed",
+    summary:"The ship-to field contains 'M15X-CJ' — SK Hynix's internal fab site code. CMA resolved this to SK Hynix M15X, Cheongju in the customer master at 94% confidence, but cannot substitute a legal address for an internal code without Sales Admin confirmation. Case escalated for ship-to substitution approval.",
+    fields:[
+      {l:"Case ID",v:"CASE-2026-18491"},{l:"Ship-to in PO",v:"M15X-CJ (internal fab code)"},
+      {l:"CMA resolved to",v:"SK Hynix M15X, Cheongju-si, South Korea"},{l:"Resolution confidence",v:"94%"},
+      {l:"Amount",v:"$21,000,000 USD"},{l:"FID matched",v:"FID-2026-00182 (91% confidence)"},
+      {l:"Required action",v:"Sales Admin to confirm ship-to substitution"},{l:"Case owner",v:"Sales Admin"},
+      {l:"Receipt confirmation",v:"Sent with note: order under review"},{l:"SLA",v:"2 hours"}
+    ],
+    log:[
+      {t:"ok",ts:"13:17:22",msg:"Email parsed by CMA. SK Hynix account matched. Amount $21M extracted."},
+      {t:"ok",ts:"13:17:23",msg:"FID-2026-00182 matched at 91% confidence."},
+      {t:"warn",ts:"13:17:23",msg:"Ship-to field contains 'M15X-CJ'. Internal fab identifier — not a legal shipping address."},
+      {t:"ok",ts:"13:17:23",msg:"CMA resolved 'M15X-CJ' to SK Hynix M15X, Cheongju in customer master (94% confidence)."},
+      {t:"warn",ts:"13:17:23",msg:"Cannot substitute ship-to without Sales Admin confirmation. Case flagged."},
+      {t:"info",ts:"13:17:24",msg:"Case CASE-2026-18491 created and assigned to Sales Admin. Receipt confirmation sent noting order is under review."}
+    ],
+    a1:"Confirm Ship-to Substitution", a2:"Request Correction from Customer"
+  },
+  e5:{
+    caseId:"CASE-2026-18498", poNum:"PO-SAM-2026-07731-KR",
+    account:"Samsung Austin Fab", received:"Dec 2, 2026  13:55:08",
+    channel:"Email — PDF attachment", amount:"$18,500,000 USD",
+    excType:"Local Language — Korean PO Translated by CMA",
+    excClass:"purple", badgeCls:"b-xlat", badgeLabel:"Translated — Validation Needed",
+    summary:"PO submitted in Korean. CMA detected the language, applied translation, extracted all key fields, and matched the FID at 88% confidence. Both the original Korean PDF and the English translation are attached to the case. CMA routed to Sales Rep for translation validation before the booking packet proceeds — this step is configurable.",
+    fields:[
+      {l:"Case ID",v:"CASE-2026-18498"},{l:"Language detected",v:"Korean (Hangul) — 99% confidence"},
+      {l:"Translation status",v:"Complete — both versions attached to case"},{l:"Amount extracted",v:"KRW 24,642,500,000 = $18,500,000 USD"},
+      {l:"FID matched",v:"FID-2026-00302 (88% confidence)"},{l:"Ship-to",v:"Samsung Austin Fab S2 — confirmed from customer master"},
+      {l:"Translated by",v:"CMA — built-in translation (CFG)"},{l:"Routed to",v:"Sales Rep David Kim for validation"},
+      {l:"Receipt confirmation",v:"Withheld pending translation validation"},{l:"SLA",v:"4 hours"}
+    ],
+    log:[
+      {t:"ok",ts:"13:55:08",msg:"Email received by CMA. PDF extracted. Samsung Austin account matched."},
+      {t:"warn",ts:"13:55:09",msg:"Language detection: Korean (Hangul) — 99% confidence. English rendering required."},
+      {t:"ok",ts:"13:55:10",msg:"CMA translation applied. English rendering generated. Both PDFs attached to case."},
+      {t:"ok",ts:"13:55:11",msg:"Amount converted: KRW 24,642,500,000 to USD $18,500,000 at governed exchange rate."},
+      {t:"ok",ts:"13:55:12",msg:"FID-2026-00302 matched at 88% confidence. Ship-to confirmed from customer master."},
+      {t:"info",ts:"13:55:12",msg:"Case CASE-2026-18498 created. Assigned to David Kim (Sales Rep) for translation validation before booking proceeds."}
+    ],
+    a1:"Validate Translation — Proceed", a2:"Flag Translation Issue"
+  }
+};
+
+function $(id){ return document.getElementById(id); }
+
+function openCase(key){
+  var ex=CASES[key]; if(!ex) return;
+  $('p-title').textContent = ex.caseId + '  —  ' + ex.excType;
+  $('p-sub').textContent = ex.account + '  ·  ' + ex.received + '  ·  ' + ex.channel;
+  $('p-badge').innerHTML = '<span class="badge '+ex.badgeCls+'" style="margin-top:4px;display:inline-flex">'+ex.badgeLabel+'</span>';
+  var body='';
+  body+='<div class="exc-banner '+ex.excClass+'"><div><div class="exc-title">'+ex.excType+'</div><div class="exc-desc">'+ex.summary+'</div></div></div>';
+  body+='<div class="p-section"><div class="p-sec-title">Case &amp; PO Details</div><div class="p-grid">';
+  ex.fields.forEach(function(f){ body+='<div><div class="p-fl">'+f.l+'</div><div class="p-fv">'+f.v+'</div></div>'; });
+  body+='</div></div>';
+  body+='<div class="vlog"><div class="vlog-title">CMA Validation Log</div>';
+  ex.log.forEach(function(l){
+    body+='<div class="vlog-item"><div class="vlog-dot vd-'+l.t+'"></div><div class="vlog-text">'+l.msg+'</div><div class="vlog-ts">'+l.ts+'</div></div>';
+  });
+  body+='</div>';
+  $('p-body').innerHTML=body;
+  $('p-footer').innerHTML='<button class="p-btn p-btn-primary">'+ex.a1+'</button><button class="p-btn p-btn-sec">'+ex.a2+'</button>';
+  $('overlay').classList.add('open');
+  setTimeout(function(){ $('panel').classList.add('open'); },10);
+}
+
+function closePanel(){
+  $('panel').classList.remove('open');
+  setTimeout(function(){ $('overlay').classList.remove('open'); },230);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('tr.exc').forEach(function(row){
+    row.addEventListener('click',function(e){
+      if(e.target.type==='checkbox') return;
+      var k=row.getAttribute('data-exc'); if(k) openCase(k);
+    });
+  });
+  $('p-close').addEventListener('click',closePanel);
+  $('overlay').addEventListener('click',closePanel);
+
+  function applyFilter(f){
+    document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+    document.querySelectorAll('.metric[data-filter]').forEach(function(m){m.classList.remove('on');});
+    document.querySelectorAll('[data-filter="'+f+'"]').forEach(function(el){el.classList.add('on');});
+    document.querySelectorAll('#main-table tbody tr').forEach(function(row){
+      if(f==='all'){row.style.display='';return;}
+      row.style.display=row.classList.contains(f)?'':'none';
+    });
+  }
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click',function(){applyFilter(c.getAttribute('data-filter'));});
+  });
+  document.querySelectorAll('.metric[data-filter]').forEach(function(m){
+    m.addEventListener('click',function(){applyFilter(m.getAttribute('data-filter'));});
+  });
+  document.querySelector('.search input').addEventListener('input',function(){
+    var q=this.value.toLowerCase();
+    document.querySelectorAll('#main-table tbody tr').forEach(function(row){
+      row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
+    });
+  });
+});
+</script>
+</body>
+</html>
